@@ -92,21 +92,52 @@ QR links currently require the private workspace owner's access. No camera, real
 
 ## Run locally
 
-Requirements: Node.js **22.13.0 or newer** and npm. From this `stayproof-app/` folder:
+Requires **Node.js 22.13.0 or newer** and npm. Open Terminal and enter the application folder (keep the quotes because the path contains spaces):
+
+```sh
+cd "/Users/akash/Engineering/Codex-App-work/Aadhar auth app/stayproof-app"
+node --version
+npm --version
+```
+
+On another computer, replace this path with your checkout's `stayproof-app` folder.
+
+### First-time setup
+
+Install the locked dependencies and build the worker configuration:
 
 ```sh
 npm ci
 npm run build
 ```
 
-For a fresh local database, apply the included migration once, then start the application:
+For a fresh local database, apply the included migration **once**:
 
 ```sh
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_chemical_maddog.sql
+```
+
+If the local demo already works, skip this migration. Do not rerun this initial SQL against an existing schema.
+
+### Start the application
+
+```sh
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open the URL printed by the server and use the local development sign-in. Do not expose that development sign-in publicly. Database records persist between local runs. Detailed walkthrough and runtime limitations are in the [application README](docs/getting-started.md).
+Open **http://127.0.0.1:5173/**, or the URL printed in Terminal. If a sign-in screen appears, choose **Sign in to your workspace** to enter the simulated local account. Keep Terminal running while using the app; press **Ctrl+C** there to stop it.
+
+If port 5173 is already in use, run:
+
+```sh
+npm run dev -- --hostname 127.0.0.1 --port 5174
+```
+
+Then open **http://127.0.0.1:5174/**. On subsequent runs, enter the app folder and run the start command; no reinstall, build or migration is needed for ordinary development startup. The dev server reloads source edits automatically.
+
+Local records persist under `.wrangler/state`. Use fictional data only. The local sign-in and role selector are demo controls; do not expose this server publicly. Real identity verification, camera capture, SMS and external integrations are not enabled.
+
+For common startup errors and the demo walkthrough, see [Local setup and troubleshooting](docs/getting-started.md).
 
 From this folder, run checks with:
 
