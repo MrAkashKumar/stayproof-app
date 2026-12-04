@@ -1,37 +1,147 @@
-# StayProof application
+# StayProof
 
-Private server-backed demo of the root PRD, using Vinext/React, Cloudflare Workers and D1/Drizzle. All guests and external systems are fictional.
+A privacy-focused guest verification layer for a hotel's existing property management system (PMS). The intended product lets a guest scan a hotel QR, present Aadhaar or passport evidence, review sharing and receive a hotel-specific verification receipt. Reception sees the permitted identity summary instead of routinely handling photocopies.
 
-## Run
+**Current status:** a runnable, server-backed development demo exists in [`stayproof-app/`](stayproof-app/README.md). It uses fictional guests and simulated identity, messaging, PMS and authority services. It is not ready for real identity data or production hotel use. No live deployment was completed; source upload and private publishing remain awaiting authorization.
 
-Use Node 22+. Run `npm ci` and `npm run build`, then apply the migration once:
+[Product requirements and wireframes](PRD.md) · [Run the application](stayproof-app/README.md) · [Implementation status](docs/implementation-status.md) · [Market analysis](docs/india-market-analysis.md)
+
+## Problem and intended outcome
+
+Paper copies and unrestricted document scans expose more personal information than reception needs. Repeated entry also creates work and makes it difficult to distinguish verified identity, actual arrival and completed reporting.
+
+StayProof aims to reduce unnecessary copies, keep hotel staff in their existing software and give guests visibility into what was shared. Required records and official reporting must still follow the property's approved policy. The first pilot targets one PMS and one jurisdiction; compatibility with every hotel or police system is not assumed.
+
+## Who uses it
+
+| User | Main responsibility | Intended access boundary |
+|---|---|---|
+| Guest | Present evidence, review sharing, receive receipt and raise disputes | Own stay/session |
+| Reception | Start verification, compare the presenter and confirm arrival/departure | Assigned property and minimal guest details |
+| Hotel owner/manager | Review verified guests and operational exceptions | Assigned properties; no automatic access to full documents |
+| Compliance reviewer | Review restricted-field requests and reporting obligations | Approved purpose and field scope |
+| Hotel administrator | Manage staff and supported connectors | Configuration does not override identity checks |
+| Authority recipient | Receive approved reports and make valid scoped requests | Authorized jurisdiction, purpose and records |
+
+The development role selector demonstrates these views within one owner's workspace. Independent staff and authority authorization is still a production requirement.
+
+## End-to-end product journey
+
+1. Reception starts a short-lived session for the correct property, booking and occupant, then displays its QR.
+2. The guest scans it, checks the hotel identity and chooses Aadhaar or passport.
+3. The approved route obtains and checks evidence. Camera capture or OCR alone does not authenticate a passport.
+4. The guest reviews name, address, source labels, recipients and sharing information, and confirms control of the contact used for detailed receipts.
+5. Required evidence and presenter checks complete before the result becomes **Verified for this hotel and stay**.
+6. The hotel receives permitted fields and a masked reference. The guest's verification receipt is queued separately.
+7. Staff confirms physical check-in. Applicable authority reports are submitted through an approved automated or manual channel.
+8. Checkout, corrections, disputes and retention follow their own workflows, preserving reporting history.
+
+Scanning is not verification. Verification is not check-in. Submission is not acknowledgement or police clearance. A last-four reference is only a display aid, never an authentication secret or a unique person key.
+
+## Hotel view and restricted details
+
+The Verified Guests list contains completed verification results and supports name/booking search and stay/document filters. Its summary shows shared name and address, address provenance, permitted masked reference, evidence method and timestamp. Identity, stay, PMS writeback, notification and reporting statuses remain separate.
+
+The intended default does not expose a full Aadhaar/passport copy. DOB and other collected attributes require a field-specific purpose, valid basis, designated review and time-limited access. Optional extra sharing requires the guest's decision. A valid authority demand follows its own reviewed process. Parent/guardian information must not be assumed available or verified.
+
+Production requirements include encrypted processing, least-privilege access, sensitive-read auditing and category-specific retention/deletion. The demo implements restricted DOB projection and expiry, but not the full encrypted identity vault or production audit/retention controls. Passport addresses collected separately are labelled guest-declared.
+
+## Existing-software integration
+
+StayProof is intended as a vendor-approved embedded plugin or secure launch-and-return flow, not a replacement for hotel billing, reservations or inventory.
+
+The PRD defines a supported-connector catalog, authorization, property/occupant mapping, permitted-field previews, test exchanges and explicit activation. Hotel software and authority reporting have independent controls. Pausing, disconnecting and deleting data are different operations. Plug-off must identify pending sessions, writebacks and reports, assign unfinished work and revoke access without silently losing obligations.
+
+Reporting routes to the competent approved authority, not automatically the nearest police station. Hotel and authority payloads may differ. Without an approved interface, a prescribed manual submission and reference-capture process is required; it must not be described as real-time police database synchronization.
+
+## What works today
+
+| Area | Development application | Remaining live dependency |
+|---|---|---|
+| Guest verification | Expiring QR, specimen Aadhaar/passport flows, consent and presenter gates | Approved evidence providers, real capture and contact verification |
+| Hotel operations | Dashboard, verified list, masked summaries, check-in/out and attention queue | Production staff/property access and PMS binding |
+| Extra details | DOB request, reviewer/guest decisions and server-enforced expiry | Complete attribute policy, lawful-request validation and sensitive-read audit |
+| Receipt | Guest screen, dispute action and simulated delivery state | Secure public guest access and messaging provider |
+| Reporting | Separate submission, correction and acknowledgement states | Approved authority schema, channel and delivery/reconciliation workers |
+| Connectors | Simulated test, activate, pause and disconnect with handover | Contracted vendor adapters and credential lifecycle |
+| Storage | Persistent D1 records and optimistic revision checks | Identity vault, key management, immutable audit and retention/recovery controls |
+
+QR links currently require the private workspace owner's access. No camera, real Aadhaar/passport validation, OTP, SMS or government database connection is enabled. Use fictional data only. See [implementation status](docs/implementation-status.md) for the detailed boundary.
+
+## Run locally
+
+Requirements: Node.js **22.13.0 or newer** and npm. From this repository root:
+
+```sh
+cd stayproof-app
+npm ci
+npm run build
+```
+
+For a fresh local database, apply the included migration once, then start the application:
 
 ```sh
 node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_chemical_maddog.sql
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open the printed URL and use the local development sign-in. Hosted authentication uses Sites identity. Do not expose the development server publicly.
+Open the URL printed by the server and use the local development sign-in. Do not expose that development sign-in publicly. Database records persist between local runs. Detailed walkthrough and runtime limitations are in the [application README](stayproof-app/README.md).
 
-## Try it
+From `stayproof-app/`, run checks with:
 
-1. Hotel: Verify a guest → generate invitation → Continue as guest.
-2. Guest: choose Aadhaar/passport specimen, confirm fictional contact and consent.
-3. Hotel: open guest → confirm presenter match → confirm actual check-in.
-4. Reporting: submit demo report. Authority: acknowledge report.
-5. Request DOB; Compliance reviews, then guest approves optional sharing. Disclosure expires after 15 minutes.
-6. Integrations: test, activate, pause or disconnect with a handover owner.
+```sh
+npm test
+npm run typecheck
+npm run build
+```
 
-Records persist after reload. Verified guest list supports search and filters. Mobile receipts and external adapters are simulations.
+Previously completed validation: ten domain tests, TypeScript checking, a production build and a browser journey through invitation, consent, presenter confirmation, arrival reporting and authority acknowledgement. Persistence was confirmed after reload. This does not establish production security, full PRD acceptance or broad device/accessibility coverage.
 
-## Checks
+## Project structure
 
-`npm test` runs domain tests; `npm run typecheck` checks types; `npm run build` builds the application.
+```text
+README.md                       Product overview and project entry point
+PRD.md                          Canonical requirements and wireframes
+stayproof-app/
+  README.md                     Application setup and demo walkthrough
+  app/                          Screens, styles and server API routes
+  lib/                          Workflow rules and field disclosure
+  db/                           Database schema
+  drizzle/                      Database migrations
+  tests/                        Domain tests
+  worker/                       Worker runtime entry
+  scripts/                      Development and hosting helpers
+docs/                           Research, prototype guide and status
+assets/                         Concept images and visual references
+```
 
-## Boundaries
+The application uses React/Vinext, Cloudflare Workers, D1 and Drizzle. The stack is an implementation choice; the PRD defines the product requirements.
 
-Role switching demonstrates views within one signed-in owner's workspace; it is not independent production staff authorization. QR links require that owner's private-site access. There is no public guest onboarding, camera capture, real document validation, OTP, SMS, PMS or government integration. Do not enter real identity information.
+## Documentation and design
 
-DOB is excluded by server projections except during approved disclosure. Mutations enforce workflow rules and optimistic revision checks. Stored demo records are not application-envelope-encrypted. Production still requires a KMS-backed vault, real tenant/staff memberships, independent guest sessions, immutable audit storage, retention/deletion, provider approvals, contracted adapters, recovery and security review. Audit history is capped. Reports are not police clearance.
+| Document | Purpose |
+|---|---|
+| [PRD.md](PRD.md) | Canonical v2.4 requirements, scope, wireframes, acceptance criteria and release gates |
+| [Application README](stayproof-app/README.md) | Local setup, demo walkthrough and implementation boundaries |
+| [Implementation status](docs/implementation-status.md) | Implemented features, validation and production gaps |
+| [India market analysis](docs/india-market-analysis.md) | Competitors, hotel-owner needs, pricing hypotheses and market approach |
+| [Prototype guide](docs/prototype-guide.md) | Earlier design scenarios and wireframe review |
+| [Earlier PRD](docs/stayproof-prd.md) | Historical reference, superseded by the root PRD |
+| [Mobile concept](assets/stayproof-mobile-v1.2.png) | Earlier visual reference, not a current application screenshot |
+| [Image prompt](docs/stayproof-mobile-image-prompt.md) | Supporting design-generation reference |
 
-See the root PRD and `../docs/implementation-status.md` for scope and remaining work.
+The [editable PRD Page](https://chatgpt.com/space/page_6b83fdb130788191b1378aef18c6ebc7) is an accompanying reference; the local root PRD remains canonical. Consult implementation status when older prototype notes differ from the runnable demo.
+
+## Pilot priorities and non-goals
+
+Before a live pilot, choose a city/state and named PMS; confirm the Aadhaar verifier model, passport route, property policy, authority recipient/channel and reporting owner. Complete security, access, retention, incident, recovery and assisted-flow acceptance before collecting live identities.
+
+The PRD proposes 3–5 hotels in one jurisdiction, with baseline-versus-pilot measures for staff handling time, completion, unnecessary copies, reporting timeliness and paid continuation. These are validation plans, not measured commercial results. Further PMS adapters, languages and chain administration depend on evidence and approved interfaces. OYO and other brands are market references, not confirmed customers or integrations.
+
+The current product scope supports Aadhaar and passport only. Unsupported guests must reach the hotel's separate lawful process without false verification. Full Aadhaar-number storage, biometric databases, guest scoring/blacklists, cross-hotel travel search and automatic police clearance are excluded.
+
+## Repository housekeeping
+
+Both root and application `.gitignore` files exclude `.DS_Store`. Finder can recreate these metadata files locally; the rule keeps them out of future commits. They are not application assets.
+
+Keep secrets and real identity records out of source, fixtures, documentation and logs. Update the PRD for requirement changes, the application README for setup changes and implementation status for delivered capabilities. Keep relative documentation links working when folders move.
