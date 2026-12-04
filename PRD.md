@@ -815,7 +815,7 @@ Prototype controls for scenarios, role switching and loading examples are for de
 
 # Repository documentation and implementation handover
 
-The [project README](README.md) is the entry point for the folder guide, application setup links and repository housekeeping. The [application README](stayproof-app/README.md) documents installation, database migrations, local execution, tests, the demo walkthrough and integration limitations. The [implementation status](docs/implementation-status.md) records implemented workflows, validation evidence and outstanding production gates.
+The [project README](README.md) is the entry point for the folder guide, application setup links and repository housekeeping. The [application README](docs/getting-started.md) documents installation, database migrations, local execution, tests, the demo walkthrough and integration limitations. The [implementation status](docs/implementation-status.md) records implemented workflows, validation evidence and outstanding production gates.
 
 The current runnable application uses fictional identities and simulated external services. Its existence does not mean the production release gates in this PRD have been satisfied. Earlier wireframe/prototype limitations describe those design artifacts; consult implementation status for the executable application's behavior.
 
@@ -826,3 +826,7 @@ Documentation and repository acceptance criteria:
 - Exclude `.DS_Store` macOS metadata using both root and application `.gitignore` rules. These files are not deliverables; local recreation by Finder is possible.
 - Keep real guest identity records and provider credentials out of documentation, sample data and source control.
 - Update implementation status when a simulated provider is replaced with an approved live integration; retain explicit production gaps until verified.
+
+## Application documentation and screenshot references
+
+The application and its documentation now live together in `stayproof-app/`. See [README](README.md), [setup guide](docs/getting-started.md), [photo/scan guide](docs/photo-and-scan-guide.md) and [actual screenshot inventory](docs/screenshots/README.md). The scan illustration is a planned workflow; screenshots show the specimen-only implementation and do not demonstrate real camera or provider authentication.

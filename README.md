@@ -2,9 +2,31 @@
 
 A privacy-focused guest verification layer for a hotel's existing property management system (PMS). The intended product lets a guest scan a hotel QR, present Aadhaar or passport evidence, review sharing and receive a hotel-specific verification receipt. Reception sees the permitted identity summary instead of routinely handling photocopies.
 
-**Current status:** a runnable, server-backed development demo exists in [`stayproof-app/`](stayproof-app/README.md). It uses fictional guests and simulated identity, messaging, PMS and authority services. It is not ready for real identity data or production hotel use. No live deployment was completed; source upload and private publishing remain awaiting authorization.
+**Current status:** a runnable, server-backed development demo exists in this folder. It uses fictional guests and simulated identity, messaging, PMS and authority services. It is not ready for real identity data or production hotel use. No live deployment was completed; source upload and private publishing remain awaiting authorization.
 
-[Product requirements and wireframes](PRD.md) · [Run the application](stayproof-app/README.md) · [Implementation status](docs/implementation-status.md) · [Market analysis](docs/india-market-analysis.md)
+[Product requirements and wireframes](PRD.md) · [Run the application](docs/getting-started.md) · [Implementation status](docs/implementation-status.md) · [Market analysis](docs/india-market-analysis.md)
+
+## Application screenshots
+
+Actual screenshots of the local demo using fictional identities. The pictured QR session was cancelled after capture. No real camera or identity provider is connected.
+
+![Hotel dashboard](docs/screenshots/hotel-dashboard.jpg)
+
+| Hotel invitation | Guest document choice |
+|---|---|
+| ![Hotel QR invitation](docs/screenshots/hotel-qr.jpg) | ![Guest Aadhaar and passport choices](docs/screenshots/guest-document-choice.jpg) |
+
+![Passport specimen review](docs/screenshots/passport-review.jpg)
+
+![Authority reporting demo](docs/screenshots/authority-reporting.jpg)
+
+[Photo and scan guide](docs/photo-and-scan-guide.md) · [Screenshot inventory](docs/screenshots/README.md) · [Local setup](docs/getting-started.md)
+
+### Planned photo and scan experience
+
+![Planned capture sequence, not an implemented camera screen](assets/photo-scan-flow.svg)
+
+Camera permission, photo framing, retake and approved evidence checks are planned requirements. Selecting a passport specimen currently skips capture and demonstrates review only. The scan guide documents recovery, image handling and release acceptance.
 
 ## Problem and intended outcome
 
@@ -70,10 +92,9 @@ QR links currently require the private workspace owner's access. No camera, real
 
 ## Run locally
 
-Requirements: Node.js **22.13.0 or newer** and npm. From this repository root:
+Requirements: Node.js **22.13.0 or newer** and npm. From this `stayproof-app/` folder:
 
 ```sh
-cd stayproof-app
 npm ci
 npm run build
 ```
@@ -85,9 +106,9 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open the URL printed by the server and use the local development sign-in. Do not expose that development sign-in publicly. Database records persist between local runs. Detailed walkthrough and runtime limitations are in the [application README](stayproof-app/README.md).
+Open the URL printed by the server and use the local development sign-in. Do not expose that development sign-in publicly. Database records persist between local runs. Detailed walkthrough and runtime limitations are in the [application README](docs/getting-started.md).
 
-From `stayproof-app/`, run checks with:
+From this folder, run checks with:
 
 ```sh
 npm test
@@ -100,19 +121,19 @@ Previously completed validation: ten domain tests, TypeScript checking, a produc
 ## Project structure
 
 ```text
-README.md                       Product overview and project entry point
-PRD.md                          Canonical requirements and wireframes
 stayproof-app/
-  README.md                     Application setup and demo walkthrough
-  app/                          Screens, styles and server API routes
-  lib/                          Workflow rules and field disclosure
-  db/                           Database schema
-  drizzle/                      Database migrations
-  tests/                        Domain tests
-  worker/                       Worker runtime entry
-  scripts/                      Development and hosting helpers
-docs/                           Research, prototype guide and status
-assets/                         Concept images and visual references
+  README.md              Product overview and illustrated guide
+  PRD.md                 Canonical requirements and wireframes
+  app/                   Screens, styles and server API routes
+  lib/                   Workflow rules and field disclosure
+  db/                    Database schema
+  drizzle/               Database migrations
+  tests/                 Domain tests
+  worker/                Worker runtime entry
+  scripts/               Development helpers
+  docs/                  Setup, scan guide, research and status
+    screenshots/         Actual demo screenshots and capture notes
+  assets/                Concept images and planned scan illustration
 ```
 
 The application uses React/Vinext, Cloudflare Workers, D1 and Drizzle. The stack is an implementation choice; the PRD defines the product requirements.
@@ -122,7 +143,7 @@ The application uses React/Vinext, Cloudflare Workers, D1 and Drizzle. The stack
 | Document | Purpose |
 |---|---|
 | [PRD.md](PRD.md) | Canonical v2.4 requirements, scope, wireframes, acceptance criteria and release gates |
-| [Application README](stayproof-app/README.md) | Local setup, demo walkthrough and implementation boundaries |
+| [Application README](docs/getting-started.md) | Local setup, demo walkthrough and implementation boundaries |
 | [Implementation status](docs/implementation-status.md) | Implemented features, validation and production gaps |
 | [India market analysis](docs/india-market-analysis.md) | Competitors, hotel-owner needs, pricing hypotheses and market approach |
 | [Prototype guide](docs/prototype-guide.md) | Earlier design scenarios and wireframe review |
